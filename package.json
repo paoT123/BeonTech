@@ -1,0 +1,23 @@
+{
+  "name": "beontech",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/paoT123/BeonTech.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/paoT123/BeonTech/issues"
+  },
+  "homepage": "https://github.com/paoT123/BeonTech#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.7"
+  }
+}
