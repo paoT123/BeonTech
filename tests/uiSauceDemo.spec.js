@@ -78,6 +78,43 @@ test('Buying products', async ({ page }) => {
   await expect(checkoutPage.completeHeader).toBeVisible();
 });
 
+test('Checkout: problem_user retains customer details and reaches the overview', async ({ page }) => {
+  test.fail(true, 'BUG-101: problem_user Last Name entry overwrites First Name');
+
+  const loginPage = new LoginPage(page);
+  const inventoryPage = new InventoryPage(page);
+  const cartPage = new CartPage(page);
+  const checkoutPage = new CheckoutPage(page);
+
+  await page.goto('https://saucedemo.com');
+
+  await loginPage.userNameField.fill('problem_user');
+  await loginPage.passwordField.fill('secret_sauce');
+  await loginPage.loginButton.click();
+  await expect(loginPage.dashboardTitle).toBeVisible();
+
+  await inventoryPage.addProduct('Sauce Labs Backpack');
+  await inventoryPage.goToCart();
+  await expect(page).toHaveURL(/.*cart\.html/);
+  await expect(cartPage.cartItems).toHaveCount(1);
+
+  await checkoutPage.proceedToCheckout();
+  await expect(page).toHaveURL(/.*checkout-step-one\.html/);
+
+  await checkoutPage.firstNameInput.fill('Juan');
+  await checkoutPage.lastNameInput.fill('Perez');
+  await checkoutPage.postalCodeInput.fill('055460');
+
+  await expect(checkoutPage.firstNameInput).toHaveValue('Juan');
+  await expect(checkoutPage.lastNameInput).toHaveValue('Perez');
+  await expect(checkoutPage.postalCodeInput).toHaveValue('055460');
+
+  await checkoutPage.continueButton.click();
+  await expect(page).toHaveURL(/.*checkout-step-two\.html/);
+  await expect(checkoutPage.overviewItems).toHaveCount(1);
+  await expect(checkoutPage.overviewItemByName('Sauce Labs Backpack')).toBeVisible();
+});
+
 test('Cart: removing a product updates cart contents and badge', async ({ page }) => {
   const loginPage = new LoginPage(page);
   const inventoryPage = new InventoryPage(page);
