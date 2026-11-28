@@ -42,17 +42,25 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testMatch: /(?:uiSauceDemo|checkoutValidation)\.spec\.js/,
       use: { ...devices['Desktop Chrome'] },
     },
 
     {
       name: 'firefox',
+      testMatch: /(?:uiSauceDemo|checkoutValidation)\.spec\.js/,
       use: { ...devices['Desktop Firefox'] },
     },
 
     {
       name: 'webkit',
+      testMatch: /(?:uiSauceDemo|checkoutValidation)\.spec\.js/,
       use: { ...devices['Desktop Safari'] },
+    },
+
+    {
+      name: 'api',
+      testMatch: /apiTest\.spec\.js/,
     },
 
     /* Test against mobile viewports. */

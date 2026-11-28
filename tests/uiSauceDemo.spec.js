@@ -41,6 +41,35 @@ test('Buying products', async ({ page }) => {
   await checkoutPage.fillCustomerInfo('Juan', 'Perez', '055460');
   await expect(page).toHaveURL(/.*checkout-step-two\.html/);
 
+  // Checkout Overview Verification
+  const expectedProducts = [
+    { name: 'Sauce Labs Backpack', quantity: '1', price: '$29.99' },
+    { name: 'Sauce Labs Bike Light', quantity: '1', price: '$9.99' },
+  ];
+
+  await expect(checkoutPage.overviewItems).toHaveCount(expectedProducts.length);
+
+  for (const expectedProduct of expectedProducts) {
+    const overviewItem = checkoutPage.overviewItemByName(expectedProduct.name);
+    await expect(overviewItem).toBeVisible();
+    await expect(overviewItem.locator('.cart_quantity')).toHaveText(expectedProduct.quantity);
+    await expect(overviewItem.locator('.inventory_item_price')).toHaveText(expectedProduct.price);
+  }
+
+  await expect(checkoutPage.subtotalLabel).toHaveText('Item total: $39.98');
+  await expect(checkoutPage.taxLabel).toHaveText('Tax: $3.20');
+  await expect(checkoutPage.totalLabel).toHaveText('Total: $43.18');
+
+  const subtotalText = await checkoutPage.subtotalLabel.textContent();
+  const taxText = await checkoutPage.taxLabel.textContent();
+  const totalText = await checkoutPage.totalLabel.textContent();
+  const toCents = (text) => Number(text.match(/\d+\.\d{2}/)?.[0].replace('.', ''));
+
+  const subtotalCents = toCents(subtotalText);
+  const taxCents = toCents(taxText);
+  const totalCents = toCents(totalText);
+  expect(subtotalCents + taxCents).toBe(totalCents);
+
   // Final Verification
   await checkoutPage.finishOrder();
   await expect(page).toHaveURL(/.*checkout-complete\.html/);

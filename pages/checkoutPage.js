@@ -4,6 +4,7 @@ export class CheckoutPage {
 
 
     this.cartItems = page.locator('.cart_item');
+    this.overviewItems = page.locator('.cart_item');
     this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
 
     this.firstNameInput = page.getByPlaceholder('First Name');
@@ -13,10 +14,19 @@ export class CheckoutPage {
 
     this.finishButton = page.getByRole('button', { name: 'Finish' });
     this.completeHeader = page.getByRole('heading', { name: 'Thank you for your order!' });
+
+    this.subtotalLabel = page.locator('.summary_subtotal_label');
+    this.taxLabel = page.locator('.summary_tax_label');
+    this.totalLabel = page.locator('.summary_total_label');
+    this.validationError = page.getByRole('alert');
   }
 
   itemByName(productName) {
     return this.cartItems.filter({ has: this.page.getByText(productName, { exact: true }) });
+  }
+
+  overviewItemByName(productName) {
+    return this.overviewItems.filter({ has: this.page.getByText(productName, { exact: true }) });
   }
 
   async proceedToCheckout() {
