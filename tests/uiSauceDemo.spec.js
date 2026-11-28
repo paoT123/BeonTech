@@ -4,6 +4,20 @@ import { InventoryPage } from '../pages/inventoryPage';
 import { CartPage } from '../pages/cartPage';
 import { CheckoutPage } from '../pages/checkoutPage';
 
+test('Login: locked-out user cannot access Products', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+
+  await page.goto('https://saucedemo.com');
+
+  await loginPage.userNameField.fill('locked_out_user');
+  await loginPage.passwordField.fill('secret_sauce');
+  await loginPage.loginButton.click();
+
+  await expect(page).toHaveURL(/saucedemo\.com\/?$/);
+  await expect(loginPage.errorMessage).toHaveText('Epic sadface: Sorry, this user has been locked out.');
+  await expect(loginPage.dashboardTitle).not.toBeVisible();
+});
+
 test('Buying products', async ({ page }) => {
   const loginPage = new LoginPage(page);
   const inventoryPage = new InventoryPage(page);
