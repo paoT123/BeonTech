@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/loginPage';
 import { InventoryPage } from '../pages/inventoryPage';
+import { CartPage } from '../pages/cartPage';
 import { CheckoutPage } from '../pages/checkoutPage';
 
 test('Buying products', async ({ page }) => {
   const loginPage = new LoginPage(page);
   const inventoryPage = new InventoryPage(page);
+  const cartPage = new CartPage(page);
   const checkoutPage = new CheckoutPage(page);
 
   await page.goto('https://saucedemo.com');
@@ -24,13 +26,13 @@ test('Buying products', async ({ page }) => {
   await expect(page).toHaveURL(/.*cart\.html/);
 
   // Cart Verification
-  await expect(checkoutPage.cartItems).toHaveCount(2);
+  await expect(cartPage.cartItems).toHaveCount(2);
 
-  const firstItem = checkoutPage.itemByName('Sauce Labs Backpack');
+  const firstItem = cartPage.itemByName('Sauce Labs Backpack');
   await expect(firstItem).toBeVisible();
   await expect(firstItem.locator('.cart_quantity')).toHaveText('1');
 
-  const secondItem = checkoutPage.itemByName('Sauce Labs Bike Light');
+  const secondItem = cartPage.itemByName('Sauce Labs Bike Light');
   await expect(secondItem).toBeVisible();
   await expect(secondItem.locator('.cart_quantity')).toHaveText('1');
 
@@ -74,4 +76,31 @@ test('Buying products', async ({ page }) => {
   await checkoutPage.finishOrder();
   await expect(page).toHaveURL(/.*checkout-complete\.html/);
   await expect(checkoutPage.completeHeader).toBeVisible();
+});
+
+test('Cart: removing a product updates cart contents and badge', async ({ page }) => {
+  const loginPage = new LoginPage(page);
+  const inventoryPage = new InventoryPage(page);
+  const cartPage = new CartPage(page);
+
+  await page.goto('https://saucedemo.com');
+
+  await loginPage.userNameField.fill('standard_user');
+  await loginPage.passwordField.fill('secret_sauce');
+  await loginPage.loginButton.click();
+  await expect(loginPage.dashboardTitle).toBeVisible();
+
+  await inventoryPage.addProduct('Sauce Labs Backpack');
+  await inventoryPage.addProduct('Sauce Labs Bike Light');
+  await expect(inventoryPage.cartLink).toHaveText('2');
+  await inventoryPage.goToCart();
+  await expect(page).toHaveURL(/.*cart\.html/);
+  await expect(cartPage.cartItems).toHaveCount(2);
+
+  await cartPage.removeProduct('Sauce Labs Backpack');
+
+  await expect(cartPage.itemByName('Sauce Labs Backpack')).toHaveCount(0);
+  await expect(cartPage.itemByName('Sauce Labs Bike Light')).toBeVisible();
+  await expect(cartPage.cartItems).toHaveCount(1);
+  await expect(inventoryPage.cartLink).toHaveText('1');
 });

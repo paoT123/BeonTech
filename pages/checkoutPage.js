@@ -3,7 +3,6 @@ export class CheckoutPage {
     this.page = page;
 
 
-    this.cartItems = page.locator('.cart_item');
     this.overviewItems = page.locator('.cart_item');
     this.checkoutButton = page.getByRole('button', { name: 'Checkout' });
 
@@ -19,10 +18,6 @@ export class CheckoutPage {
     this.taxLabel = page.locator('.summary_tax_label');
     this.totalLabel = page.locator('.summary_total_label');
     this.validationError = page.getByRole('alert');
-  }
-
-  itemByName(productName) {
-    return this.cartItems.filter({ has: this.page.getByText(productName, { exact: true }) });
   }
 
   overviewItemByName(productName) {
